@@ -107,7 +107,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <div class="brand"><img class="avatar" src="hasian.gif" alt="Hasian" width="40" height="40"><h1>Kantong Yen</h1></div>
     <div class="mnav"><button id="prev" aria-label="Bulan sebelumnya">‹</button><span id="mlabel"></span><button id="next" aria-label="Bulan berikutnya">›</button></div>
   </div>
-  <section class="hero"><small>Sisa uang bulan ini</small><p class="bal" id="bal">¥0</p></section>
+  <section class="hero"><small>Sisa uang sampai bulan ini</small><p class="bal" id="bal">¥0</p></section>
   <section class="stats">
     <div class="stat in"><small>Pemasukan</small><b id="sin">¥0</b></div>
     <div class="stat out"><small>Pengeluaran</small><b id="sout">¥0</b></div>
@@ -174,7 +174,9 @@ function render(){
   var m=tx.filter(function(x){return x.date.slice(0,7)===month});
   var sin=0,sout=0,by={};
   m.forEach(function(x){if(x.type==='in')sin+=x.amt;else{sout+=x.amt;by[x.cat]=(by[x.cat]||0)+x.amt}});
-  var bal=sin-sout;
+  var carry=0;
+  tx.forEach(function(x){if(x.date.slice(0,7)<month)carry+=(x.type==='in'?x.amt:-x.amt)});
+  var bal=carry+(sin-sout);
   $('bal').textContent=(bal<0?'−':'')+yen(Math.abs(bal));$('bal').className='bal'+(bal<0?' neg':'');
   $('sin').textContent=yen(sin);$('sout').textContent=yen(sout);chart(sin,sout);
   var keys=Object.keys(by).sort(function(a,b){return by[b]-by[a]});
